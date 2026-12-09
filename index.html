@@ -252,6 +252,59 @@
       .status { margin-top: 12px; font-weight: 700; color: var(--teal); min-height: 1.5em; }
       .status.warn { color: var(--pink); }
 
+      /* ---------- Tools Otomatis ---------- */
+      .tools-note {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; margin-bottom: 18px; display: grid; gap: 6px;
+      }
+      .tools-note p { margin: 0; font-size: 0.96rem; }
+      .tools-note p strong { color: var(--ink); }
+      .tool-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+        padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+      }
+      .tool-card h3 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tool-card .tool-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.96rem; }
+      .badge-gratis {
+        background: var(--teal); color: #fff; font-size: 0.7rem; font-weight: 800;
+        padding: 3px 9px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase;
+      }
+      @media (prefers-color-scheme: dark) { .badge-gratis { color: #06231f; } }
+      .tool-card video, .tool-card canvas.tool-canvas {
+        width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #000; display: block;
+      }
+      .tool-card canvas.tool-canvas.light { background: var(--surface-2); }
+      input[type="file"] {
+        width: 100%; border: 2px dashed var(--line); border-radius: 14px;
+        background: var(--bg); color: var(--ink); padding: 12px 14px; min-height: 52px;
+      }
+      input[type="number"] {
+        width: 100%; border: 2px solid var(--line); border-radius: 14px;
+        background: var(--bg); color: var(--ink); padding: 12px 14px;
+      }
+      input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--violet); }
+      .slider-row { margin-bottom: 10px; }
+      .slider-row label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px; }
+      .slider-row label output { color: var(--violet-dark); font-weight: 800; }
+      .tool-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+      .tool-btns .btn { flex: 1 1 200px; }
+      .btn[disabled] { opacity: 0.55; cursor: wait; }
+      .seg-list { display: grid; gap: 8px; margin-top: 12px; }
+      .seg-item {
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+        font-size: 0.94rem;
+      }
+      .seg-item .seg-time { font-weight: 800; color: var(--violet-dark); font-size: 0.82rem; display: block; margin-bottom: 2px; }
+      .progress-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 10px; display: none; }
+      .progress-track.tampil { display: block; }
+      .progress-bar { height: 100%; width: 0%; background: var(--violet); border-radius: 999px; transition: width 0.25s ease; }
+      .tpl-row { display: flex; flex-wrap: wrap; gap: 9px; }
+      .tpl-btn {
+        border: 2px solid var(--line); border-radius: 999px; padding: 9px 15px; font-weight: 700;
+        cursor: pointer; min-height: 46px; color: #fff; font-size: 0.92rem;
+      }
+      .tpl-btn[aria-pressed="true"] { outline: 3px solid var(--violet); outline-offset: 2px; }
+
       footer { padding: 40px 0 110px; color: var(--muted); font-size: 0.92rem; }
       @media (min-width: 820px) { footer { padding-bottom: 48px; } }
 
@@ -288,6 +341,7 @@
                 Pesan Sekarang
               </a>
               <a class="btn btn-ghost" href="#layanan">Lihat Layanan</a>
+              <a class="btn btn-ghost" href="#tools-otomatis">⚡ Coba Tools Otomatis Gratis</a>
             </div>
             <ul class="hero-points">
               <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> Bisa request gaya: ceria, aesthetic, sinematik, atau jualan</li>
@@ -396,6 +450,117 @@
             <a class="order-link" href="#pesan" data-pilih="Motion Control">Pesan layanan ini →</a>
           </article>
 
+        </div>
+      </section>
+
+      <!-- ================= TOOLS OTOMATIS ================= -->
+      <section id="tools-otomatis">
+        <h2>Tools Otomatis — Langsung Pakai di Sini ⚡</h2>
+        <p class="sub">Tiga alat ini <strong>kerja sendiri di HP kamu</strong> — tidak perlu pesan, tidak perlu tunggu. Pilih file, atur sebentar, lalu unduh hasilnya. Gratis dicoba!</p>
+        <div class="tools-note">
+          <p>🔒 <strong>File kamu aman:</strong> semua proses berjalan di browser HP kamu sendiri. File video &amp; foto <strong>tidak dikirim ke server atau layanan mana pun</strong>.</p>
+          <p>🤖 <strong>Yang belum bisa otomatis:</strong> <strong>Generation Video</strong> dan <strong>Motion Control</strong> tetap dipesan lewat WhatsApp (formulir di bawah), karena butuh layanan AI berbayar dan dicek dulu pesanannya. Layanan edit manual lain juga tetap bisa dipesan seperti biasa 🥰</p>
+        </div>
+
+        <!-- Tool 1: Clip + teks otomatis -->
+        <div class="tool-card" id="tool-clip">
+          <h3>1. Potong Video Jadi Clip + Teks Otomatis <span class="badge-gratis">Otomatis</span></h3>
+          <p class="tool-desc">Pilih video, tentukan potongan detik ke berapa sampai ke berapa, lalu teks dibuat <strong>langsung dari suara di dalam video</strong> (bukan dari mikrofon — tidak perlu izin mikrofon). Teksnya dibakar ke video hasil unduhan. Saat pertama kali dipakai, browser mengunduh model suara kecil (Whisper) sekali saja; videomu sendiri tetap di HP kamu.</p>
+          <div class="field">
+            <label for="fileClip">Pilih video</label>
+            <input type="file" id="fileClip" accept="video/*" />
+          </div>
+          <video id="videoAsli" controls playsinline style="display:none; margin-bottom:14px;"></video>
+          <div class="grid-2">
+            <div class="field">
+              <label for="clipMulai">Mulai dari detik ke-</label>
+              <input type="number" id="clipMulai" min="0" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label for="clipSelesai">Sampai detik ke-</label>
+              <input type="number" id="clipSelesai" min="1" step="0.5" value="30" />
+            </div>
+          </div>
+          <p class="hint" style="color:var(--muted); font-size:0.9rem; margin:0 0 6px;" id="infoDurasi">Durasi video akan muncul di sini setelah file dipilih.</p>
+          <div class="tool-btns">
+            <button type="button" class="btn btn-violet" id="btnTranskrip">🎙️ Buat Teks dari Suara Video</button>
+          </div>
+          <div class="progress-track" id="progTrack"><div class="progress-bar" id="progBar"></div></div>
+          <p class="status" id="statusTranskrip" role="status" aria-live="polite"></p>
+          <div class="seg-list" id="daftarSegmen" aria-label="Hasil teks otomatis"></div>
+          <div class="field" style="margin-top:14px;">
+            <label for="teksEdit">Teks hasil (boleh diperbaiki sebelum dibakar ke video)</label>
+            <textarea id="teksEdit" placeholder="Hasil teks otomatis akan muncul di sini…"></textarea>
+          </div>
+          <div class="tool-btns">
+            <button type="button" class="btn btn-wa" id="btnBuatClip">✂️ Buat Clip + Bakar Teks</button>
+            <a class="btn btn-ghost" id="linkUnduhClip" href="#" download="clip-amira.webm" style="display:none;">⬇️ Unduh Clip Jadi</a>
+          </div>
+          <p class="status" id="statusClip" role="status" aria-live="polite"></p>
+          <p style="color:var(--muted); font-size:0.88rem; margin:8px 0 0;">Catatan: pembuatan clip berjalan secepat durasi potongannya (video diputar sambil direkam ulang di HP kamu). Gunakan Chrome untuk hasil terbaik. Kalau suara video gagal dibaca di HP tertentu, kamu tetap bisa mengetik teks sendiri di kotak di atas lalu buat clip-nya.</p>
+        </div>
+
+        <!-- Tool 2: Thumbnail -->
+        <div class="tool-card" id="tool-thumb">
+          <h3>2. Buat Thumbnail Sendiri <span class="badge-gratis">Otomatis</span></h3>
+          <p class="tool-desc">Pasang foto, tulis judul besar, pilih warna template — jadi thumbnail ukuran YouTube (1280 × 720) siap unduh sebagai PNG.</p>
+          <div class="field">
+            <label for="fileThumb">Pilih foto untuk thumbnail</label>
+            <input type="file" id="fileThumb" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="thumbJudul">Judul besar</label>
+            <input type="text" id="thumbJudul" placeholder="Contoh: WOW! Hasilnya Bikin Kaget" value="WOW! Hasilnya Bikin Kaget 😲" />
+          </div>
+          <div class="field">
+            <label for="thumbSub">Tulisan kecil (boleh kosong)</label>
+            <input type="text" id="thumbSub" placeholder="Contoh: tonton sampai habis ya!" value="tonton sampai habis ya!" />
+          </div>
+          <div class="field">
+            <label id="lblTpl">Warna template</label>
+            <div class="tpl-row" role="group" aria-labelledby="lblTpl" id="tplRow">
+              <button type="button" class="tpl-btn" data-tpl="ungu" aria-pressed="true" style="background:#7c3aed;">Ungu</button>
+              <button type="button" class="tpl-btn" data-tpl="ceria" aria-pressed="false" style="background:#ea580c;">Oranye Ceria</button>
+              <button type="button" class="tpl-btn" data-tpl="pink" aria-pressed="false" style="background:#db2777;">Pink</button>
+              <button type="button" class="tpl-btn" data-tpl="hijau" aria-pressed="false" style="background:#059669;">Hijau Jualan</button>
+              <button type="button" class="tpl-btn" data-tpl="gelap" aria-pressed="false" style="background:#1e1b2e;">Gelap Sinematik</button>
+            </div>
+          </div>
+          <canvas class="tool-canvas light" id="canvasThumb" width="1280" height="720" aria-label="Pratinjau thumbnail"></canvas>
+          <div class="tool-btns">
+            <button type="button" class="btn btn-wa" id="btnUnduhThumb">⬇️ Unduh Thumbnail (PNG)</button>
+          </div>
+          <p class="status" id="statusThumb" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Tool 3: Rapikan foto -->
+        <div class="tool-card" id="tool-foto">
+          <h3>3. Rapikan Foto Sendiri <span class="badge-gratis">Otomatis</span></h3>
+          <p class="tool-desc">Foto gelap atau kusam? Geser pengatur terang, kontras, dan warna sampai bagus, lalu unduh hasilnya.</p>
+          <div class="field">
+            <label for="fileFoto">Pilih foto</label>
+            <input type="file" id="fileFoto" accept="image/*" />
+          </div>
+          <canvas class="tool-canvas light" id="canvasFoto" width="960" height="640" aria-label="Pratinjau foto yang dirapikan"></canvas>
+          <div style="margin-top:14px;">
+            <div class="slider-row">
+              <label for="sldTerang">☀️ Terang <output id="outTerang">110%</output></label>
+              <input type="range" id="sldTerang" min="50" max="160" value="110" />
+            </div>
+            <div class="slider-row">
+              <label for="sldKontras">◐ Kontras <output id="outKontras">108%</output></label>
+              <input type="range" id="sldKontras" min="50" max="160" value="108" />
+            </div>
+            <div class="slider-row">
+              <label for="sldWarna">🎨 Warna <output id="outWarna">115%</output></label>
+              <input type="range" id="sldWarna" min="0" max="200" value="115" />
+            </div>
+          </div>
+          <div class="tool-btns">
+            <button type="button" class="btn btn-ghost" id="btnResetFoto">↺ Ulangi Pengaturan</button>
+            <button type="button" class="btn btn-wa" id="btnUnduhFoto">⬇️ Unduh Foto Jadi</button>
+          </div>
+          <p class="status" id="statusFoto" role="status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -755,6 +920,486 @@
         }
       }
       btnSalin.addEventListener("click", function () { salinPesan(false); });
+
+      /* ============================================================
+         TOOLS OTOMATIS — semua diproses lokal di browser pelanggan.
+         File pelanggan TIDAK dikirim ke server/layanan mana pun.
+         Satu-satunya unduhan dari internet adalah model suara kecil
+         Whisper (sekali saja, lalu tersimpan di cache browser).
+         ============================================================ */
+      function fmtDetik(s) {
+        s = Math.max(0, Math.round(s || 0));
+        var m = Math.floor(s / 60), d = s % 60;
+        return m + ":" + (d < 10 ? "0" : "") + d;
+      }
+      function bagiBaris(ctx, teks, lebarMax) {
+        var kata = String(teks || "").split(/\s+/).filter(Boolean);
+        var baris = [], cur = "";
+        kata.forEach(function (k) {
+          var coba = cur ? cur + " " + k : k;
+          if (ctx.measureText(coba).width > lebarMax && cur) { baris.push(cur); cur = k; }
+          else cur = coba;
+        });
+        if (cur) baris.push(cur);
+        return baris;
+      }
+
+      /* ---------- Tool 1: Clip + teks otomatis (Whisper tiny lokal) ---------- */
+      var fileClipEl = document.getElementById("fileClip");
+      var videoAsli = document.getElementById("videoAsli");
+      var clipMulaiEl = document.getElementById("clipMulai");
+      var clipSelesaiEl = document.getElementById("clipSelesai");
+      var infoDurasi = document.getElementById("infoDurasi");
+      var btnTranskrip = document.getElementById("btnTranskrip");
+      var statusTranskrip = document.getElementById("statusTranskrip");
+      var progTrack = document.getElementById("progTrack");
+      var progBar = document.getElementById("progBar");
+      var daftarSegmen = document.getElementById("daftarSegmen");
+      var teksEdit = document.getElementById("teksEdit");
+      var btnBuatClip = document.getElementById("btnBuatClip");
+      var statusClip = document.getElementById("statusClip");
+      var linkUnduhClip = document.getElementById("linkUnduhClip");
+
+      var clipFile = null, clipURL = null, segmenTeks = []; // {mulai, selesai, teks} dalam detik absolut video
+      var transcriberPipe = null;
+
+      function setStatus(el, teks, warn) {
+        el.className = "status" + (warn ? " warn" : "");
+        el.textContent = teks;
+      }
+      function rentangClip() {
+        var dur = (videoAsli && isFinite(videoAsli.duration)) ? videoAsli.duration : 0;
+        var a = parseFloat(clipMulaiEl.value) || 0;
+        var b = parseFloat(clipSelesaiEl.value) || 0;
+        if (a < 0) a = 0;
+        if (dur && a >= dur) a = Math.max(0, dur - 1);
+        if (b <= a) b = a + 1;
+        if (dur && b > dur) b = dur;
+        return { mulai: a, selesai: b, durasi: b - a };
+      }
+
+      fileClipEl.addEventListener("change", function () {
+        clipFile = fileClipEl.files && fileClipEl.files[0] ? fileClipEl.files[0] : null;
+        segmenTeks = [];
+        daftarSegmen.innerHTML = "";
+        linkUnduhClip.style.display = "none";
+        if (!clipFile) { videoAsli.style.display = "none"; return; }
+        if (clipURL) URL.revokeObjectURL(clipURL);
+        clipURL = URL.createObjectURL(clipFile);
+        videoAsli.src = clipURL;
+        videoAsli.style.display = "block";
+        setStatus(statusClip, "", false);
+        setStatus(statusTranskrip, "Video siap. Atur potongannya, lalu ketuk “Buat Teks dari Suara Video”.", false);
+      });
+      videoAsli.addEventListener("loadedmetadata", function () {
+        var d = videoAsli.duration;
+        if (isFinite(d)) {
+          infoDurasi.textContent = "Durasi video: " + fmtDetik(d) + " (" + d.toFixed(1) + " detik).";
+          clipSelesaiEl.value = Math.min(30, Math.floor(d));
+          clipSelesaiEl.max = Math.floor(d);
+          clipMulaiEl.max = Math.floor(d);
+        }
+      });
+
+      function muatTransformers() {
+        return new Promise(function (resolve, reject) {
+          if (window.Transformers) { resolve(window.Transformers); return; }
+          var s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js";
+          s.onload = function () { window.Transformers ? resolve(window.Transformers) : reject(new Error("lib kosong")); };
+          s.onerror = function () { reject(new Error("gagal memuat")); };
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ekstrakAudio16k(rentang) {
+        var ab = await clipFile.arrayBuffer();
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var actx = new AC({ sampleRate: 16000 });
+        var buffer;
+        try {
+          buffer = await actx.decodeAudioData(ab.slice(0));
+        } finally {
+          if (actx.close) actx.close();
+        }
+        var rate = buffer.sampleRate; // 16000 bila didukung
+        var dari = Math.floor(rentang.mulai * rate);
+        var sampai = Math.min(buffer.length, Math.ceil(rentang.selesai * rate));
+        var mono = new Float32Array(sampai - dari);
+        var ch = buffer.numberOfChannels;
+        for (var c = 0; c < ch; c++) {
+          var data = buffer.getChannelData(c);
+          for (var i = dari; i < sampai; i++) mono[i - dari] += data[i] / ch;
+        }
+        if (rate !== 16000) { // turunkan manual ke 16kHz bila perlu
+          var rasio = rate / 16000;
+          var out = new Float32Array(Math.floor(mono.length / rasio));
+          for (var j = 0; j < out.length; j++) out[j] = mono[Math.floor(j * rasio)];
+          return out;
+        }
+        return mono;
+      }
+
+      btnTranskrip.addEventListener("click", async function () {
+        if (!clipFile) { setStatus(statusTranskrip, "Pilih videonya dulu ya 😊", true); return; }
+        var rentang = rentangClip();
+        btnTranskrip.disabled = true;
+        progTrack.classList.add("tampil");
+        progBar.style.width = "8%";
+        try {
+          setStatus(statusTranskrip, "Menyiapkan model suara kecil (Whisper)… pertama kali perlu unduh ±40 MB, tunggu sebentar ya. Videomu tetap di HP kamu.", false);
+          var T = await muatTransformers();
+          T.env.allowLocalModels = false;
+          T.env.useBrowserCache = true;
+          if (!transcriberPipe) {
+            transcriberPipe = await T.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+              quantized: true,
+              progress_callback: function (p) {
+                if (p && p.status === "progress" && p.total) {
+                  progBar.style.width = Math.round(10 + (p.loaded / p.total) * 50) + "%";
+                }
+              }
+            });
+          }
+          progBar.style.width = "65%";
+          setStatus(statusTranskrip, "Membaca suara dari file video…", false);
+          var audio = await ekstrakAudio16k(rentang);
+          progBar.style.width = "80%";
+          setStatus(statusTranskrip, "Mengubah suara jadi teks… potongan panjang butuh waktu lebih lama, jangan tutup halaman ini ya.", false);
+          var hasilTr = await transcriberPipe(audio, {
+            language: "indonesian",
+            task: "transcribe",
+            return_timestamps: true,
+            chunk_length_s: 30,
+            stride_length_s: 5
+          });
+          var chunks = (hasilTr && hasilTr.chunks && hasilTr.chunks.length)
+            ? hasilTr.chunks
+            : [{ timestamp: [0, rentang.durasi], text: (hasilTr && hasilTr.text) || "" }];
+          segmenTeks = chunks.map(function (c) {
+            var t = c.timestamp || [0, rentang.durasi];
+            return {
+              mulai: rentang.mulai + (t[0] || 0),
+              selesai: rentang.mulai + (t[1] == null ? rentang.durasi : t[1]),
+              teks: (c.text || "").trim()
+            };
+          }).filter(function (s) { return s.teks; });
+          progBar.style.width = "100%";
+          if (!segmenTeks.length) {
+            setStatus(statusTranskrip, "Tidak ada suara yang terbaca di potongan ini. Coba potongan lain, atau ketik teks sendiri di kotak di bawah ya.", true);
+          } else {
+            daftarSegmen.innerHTML = "";
+            segmenTeks.forEach(function (s) {
+              var div = document.createElement("div");
+              div.className = "seg-item";
+              var tm = document.createElement("span");
+              tm.className = "seg-time";
+              tm.textContent = fmtDetik(s.mulai) + " – " + fmtDetik(s.selesai);
+              div.appendChild(tm);
+              div.appendChild(document.createTextNode(s.teks));
+              daftarSegmen.appendChild(div);
+            });
+            teksEdit.value = segmenTeks.map(function (s) { return s.teks; }).join(" ");
+            setStatus(statusTranskrip, "Teks selesai dibuat ✅ Sekarang ketuk “Buat Clip + Bakar Teks”.", false);
+          }
+        } catch (err) {
+          progBar.style.width = "0%";
+          setStatus(statusTranskrip, "Maaf, teks otomatis gagal di HP ini (suara video tidak terbaca atau koneksi untuk unduh model terputus). Kamu tetap bisa mengetik teks sendiri di kotak di bawah, lalu buat clip-nya.", true);
+        } finally {
+          btnTranskrip.disabled = false;
+          setTimeout(function () { progTrack.classList.remove("tampil"); progBar.style.width = "0%"; }, 1200);
+        }
+      });
+
+      function teksAktifPada(t) {
+        for (var i = 0; i < segmenTeks.length; i++) {
+          if (t >= segmenTeks[i].mulai && t <= segmenTeks[i].selesai) return segmenTeks[i].teks;
+        }
+        return "";
+      }
+
+      btnBuatClip.addEventListener("click", function () {
+        if (!clipFile || !clipURL) { setStatus(statusClip, "Pilih videonya dulu ya 😊", true); return; }
+        // Bila user mengedit teks bebas & belum ada segmen bertiming, pakai teks itu sepanjang clip
+        var rentang = rentangClip();
+        var teksBebas = teksEdit.value.trim();
+        if (teksBebas && !segmenTeks.length) {
+          segmenTeks = [{ mulai: rentang.mulai, selesai: rentang.selesai, teks: teksBebas }];
+        } else if (teksBebas && segmenTeks.length && teksBebas !== segmenTeks.map(function (s) { return s.teks; }).join(" ")) {
+          segmenTeks = [{ mulai: rentang.mulai, selesai: rentang.selesai, teks: teksBebas }];
+        }
+        if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+          setStatus(statusClip, "Browser ini belum mendukung pembuatan clip. Coba buka di Chrome ya.", true);
+          return;
+        }
+        btnBuatClip.disabled = true;
+        linkUnduhClip.style.display = "none";
+        setStatus(statusClip, "Membuat clip… video diputar dari detik " + rentang.mulai + " sampai " + rentang.selesai + ". Jangan pindah halaman ya 🙏", false);
+
+        var v = document.createElement("video");
+        v.src = clipURL;
+        v.playsInline = true;
+        v.crossOrigin = "anonymous";
+        v.addEventListener("loadedmetadata", function () {
+          var skala = Math.min(1, 960 / (v.videoWidth || 960));
+          var cw = Math.max(2, Math.round((v.videoWidth || 960) * skala / 2) * 2);
+          var chh = Math.max(2, Math.round((v.videoHeight || 540) * skala / 2) * 2);
+          var canvas = document.createElement("canvas");
+          canvas.width = cw; canvas.height = chh;
+          var ctx = canvas.getContext("2d");
+          var stream = canvas.captureStream(30);
+          try {
+            var vs = v.captureStream ? v.captureStream() : (v.mozCaptureStream ? v.mozCaptureStream() : null);
+            if (vs) vs.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+          } catch (e) { /* audio tidak tersedia, clip tetap dibuat */ }
+          var mime = "";
+          ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].forEach(function (m) {
+            if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported(m)) mime = m;
+          });
+          var rec;
+          try {
+            rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 }) : new MediaRecorder(stream);
+          } catch (e) {
+            btnBuatClip.disabled = false;
+            setStatus(statusClip, "Perekam video tidak tersedia di browser ini. Coba Chrome ya.", true);
+            return;
+          }
+          var potongan = [];
+          rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) potongan.push(ev.data); };
+          rec.onstop = function () {
+            var blob = new Blob(potongan, { type: rec.mimeType || "video/webm" });
+            var ext = (rec.mimeType || "").indexOf("mp4") >= 0 ? "mp4" : "webm";
+            linkUnduhClip.href = URL.createObjectURL(blob);
+            linkUnduhClip.download = "clip-amira." + ext;
+            linkUnduhClip.style.display = "inline-flex";
+            btnBuatClip.disabled = false;
+            setStatus(statusClip, "Clip jadi! 🎉 Ketuk “Unduh Clip Jadi” untuk menyimpan.", false);
+          };
+          var rafId = 0;
+          function gambar() {
+            if (v.paused || v.ended || v.currentTime >= rentang.selesai) return;
+            ctx.drawImage(v, 0, 0, cw, chh);
+            var cap = teksAktifPada(v.currentTime);
+            if (cap) {
+              var ukuran = Math.max(20, Math.round(cw * 0.045));
+              ctx.font = "800 " + ukuran + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+              var barisCap = bagiBaris(ctx, cap, cw * 0.88).slice(0, 3);
+              var tinggiBaris = ukuran * 1.3;
+              var tinggiBlok = barisCap.length * tinggiBaris + ukuran * 0.7;
+              var yBlok = chh - tinggiBlok - Math.round(chh * 0.04);
+              ctx.fillStyle = "rgba(0,0,0,0.62)";
+              var lebarBlok = 0;
+              barisCap.forEach(function (b) { lebarBlok = Math.max(lebarBlok, ctx.measureText(b).width); });
+              var xBlok = (cw - lebarBlok) / 2 - ukuran * 0.5;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(xBlok, yBlok, lebarBlok + ukuran, tinggiBlok, 12); else ctx.rect(xBlok, yBlok, lebarBlok + ukuran, tinggiBlok);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "top";
+              barisCap.forEach(function (b, i) {
+                ctx.fillText(b, cw / 2, yBlok + ukuran * 0.35 + i * tinggiBaris);
+              });
+            }
+            rafId = requestAnimationFrame(gambar);
+          }
+          v.currentTime = rentang.mulai;
+          v.addEventListener("seeked", function mulaiRekam() {
+            v.removeEventListener("seeked", mulaiRekam);
+            rec.start(250);
+            gambar();
+            var janji = v.play();
+            if (janji && janji.catch) janji.catch(function () {
+              cancelAnimationFrame(rafId);
+              if (rec.state !== "inactive") rec.stop();
+              btnBuatClip.disabled = false;
+              setStatus(statusClip, "Video tidak bisa diputar otomatis. Ketuk video asli sekali, lalu coba lagi ya.", true);
+            });
+            var cek = setInterval(function () {
+              if (v.currentTime >= rentang.selesai || v.ended) {
+                clearInterval(cek);
+                cancelAnimationFrame(rafId);
+                v.pause();
+                if (rec.state !== "inactive") rec.stop();
+              }
+            }, 200);
+          });
+        });
+        v.addEventListener("error", function () {
+          btnBuatClip.disabled = false;
+          setStatus(statusClip, "File video tidak bisa dibuka di browser ini. Coba format MP4 ya.", true);
+        });
+      });
+
+      /* ---------- Tool 2: Thumbnail ---------- */
+      var fileThumb = document.getElementById("fileThumb");
+      var thumbJudul = document.getElementById("thumbJudul");
+      var thumbSub = document.getElementById("thumbSub");
+      var canvasThumb = document.getElementById("canvasThumb");
+      var statusThumb = document.getElementById("statusThumb");
+      var imgThumb = null, tplAktif = "ungu";
+      var TPL = {
+        ungu:  { a: "#4c1d95", b: "#7c3aed", aksen: "#facc15" },
+        ceria: { a: "#c2410c", b: "#f59e0b", aksen: "#ffffff" },
+        pink:  { a: "#9d174d", b: "#ec4899", aksen: "#fde68a" },
+        hijau: { a: "#065f46", b: "#10b981", aksen: "#fef08a" },
+        gelap: { a: "#0f0d1a", b: "#312e81", aksen: "#f472b6" }
+      };
+      function gambarThumb() {
+        var ctx = canvasThumb.getContext("2d");
+        var W = canvasThumb.width, H = canvasThumb.height;
+        var t = TPL[tplAktif] || TPL.ungu;
+        var grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, t.a); grad.addColorStop(1, t.b);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        if (imgThumb) {
+          var skala = Math.max(W / imgThumb.naturalWidth, H / imgThumb.naturalHeight);
+          var dw = imgThumb.naturalWidth * skala, dh = imgThumb.naturalHeight * skala;
+          ctx.drawImage(imgThumb, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          var gelap = ctx.createLinearGradient(0, H * 0.35, 0, H);
+          gelap.addColorStop(0, "rgba(0,0,0,0)");
+          gelap.addColorStop(1, "rgba(0,0,0,0.72)");
+          ctx.fillStyle = gelap; ctx.fillRect(0, 0, W, H);
+        }
+        var judul = (thumbJudul.value || "Judul Kamu di Sini").toUpperCase();
+        var ukuran = 96;
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        var baris;
+        do {
+          ctx.font = "800 " + ukuran + "px 'Plus Jakarta Sans', system-ui, sans-serif";
+          baris = bagiBaris(ctx, judul, W - 120);
+          ukuran -= 6;
+        } while (baris.length > 3 && ukuran > 40);
+        var sub = thumbSub.value.trim();
+        var tinggiJudul = baris.length * (ukuran + 6) * 1.12;
+        var y = H - 70 - (sub ? 74 : 0);
+        ctx.lineWidth = Math.max(8, ukuran * 0.14);
+        ctx.strokeStyle = "rgba(0,0,0,0.55)";
+        ctx.lineJoin = "round";
+        baris.slice().reverse().forEach(function (b) {
+          ctx.strokeText(b, 60, y);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(b, 60, y);
+          y -= (ukuran + 6) * 1.12;
+        });
+        if (sub) {
+          ctx.font = "700 42px 'Plus Jakarta Sans', system-ui, sans-serif";
+          var lebarSub = ctx.measureText(sub).width + 44;
+          ctx.fillStyle = t.aksen;
+          ctx.beginPath();
+          var yPil = H - 78;
+          if (ctx.roundRect) ctx.roundRect(56, yPil - 44, lebarSub, 58, 29); else ctx.rect(56, yPil - 44, lebarSub, 58);
+          ctx.fill();
+          ctx.fillStyle = (tplAktif === "ceria" || tplAktif === "gelap") ? "#1e1b2e" : "#251b3e";
+          if (tplAktif === "hijau") ctx.fillStyle = "#052e22";
+          ctx.fillText(sub, 78, yPil);
+        }
+        void tinggiJudul;
+      }
+      fileThumb.addEventListener("change", function () {
+        var f = fileThumb.files && fileThumb.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        var im = new Image();
+        im.onload = function () { imgThumb = im; gambarThumb(); setStatus(statusThumb, "Foto terpasang ✅ Atur judulnya, lalu unduh.", false); };
+        im.onerror = function () { setStatus(statusThumb, "Foto tidak bisa dibuka. Coba foto lain ya.", true); };
+        im.src = url;
+      });
+      thumbJudul.addEventListener("input", gambarThumb);
+      thumbSub.addEventListener("input", gambarThumb);
+      document.querySelectorAll(".tpl-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          tplAktif = b.getAttribute("data-tpl");
+          document.querySelectorAll(".tpl-btn").forEach(function (x) {
+            x.setAttribute("aria-pressed", x === b ? "true" : "false");
+          });
+          gambarThumb();
+        });
+      });
+      document.getElementById("btnUnduhThumb").addEventListener("click", function () {
+        gambarThumb();
+        if (canvasThumb.toBlob) {
+          canvasThumb.toBlob(function (blob) {
+            if (!blob) { setStatus(statusThumb, "Gagal membuat file. Coba lagi ya.", true); return; }
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "thumbnail-amira.png";
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+            setStatus(statusThumb, "Thumbnail diunduh 🎉 Cek galeri / folder unduhan HP kamu.", false);
+          }, "image/png");
+        }
+      });
+      gambarThumb();
+
+      /* ---------- Tool 3: Rapikan foto ---------- */
+      var fileFoto = document.getElementById("fileFoto");
+      var canvasFoto = document.getElementById("canvasFoto");
+      var statusFoto = document.getElementById("statusFoto");
+      var imgFoto = null;
+      var sldTerang = document.getElementById("sldTerang");
+      var sldKontras = document.getElementById("sldKontras");
+      var sldWarna = document.getElementById("sldWarna");
+      function gambarFoto() {
+        var ctx = canvasFoto.getContext("2d");
+        var W = canvasFoto.width, H = canvasFoto.height;
+        ctx.filter = "none";
+        ctx.fillStyle = "#efeaff";
+        ctx.fillRect(0, 0, W, H);
+        if (!imgFoto) {
+          ctx.fillStyle = "#5f5580";
+          ctx.font = "700 30px 'Plus Jakarta Sans', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Pilih foto dulu ya 📷", W / 2, H / 2);
+          return;
+        }
+        ctx.filter = "brightness(" + sldTerang.value + "%) contrast(" + sldKontras.value + "%) saturate(" + sldWarna.value + "%)";
+        var skala = Math.min(W / imgFoto.naturalWidth, H / imgFoto.naturalHeight);
+        var dw = imgFoto.naturalWidth * skala, dh = imgFoto.naturalHeight * skala;
+        ctx.drawImage(imgFoto, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        ctx.filter = "none";
+      }
+      function sinkronFoto() {
+        document.getElementById("outTerang").textContent = sldTerang.value + "%";
+        document.getElementById("outKontras").textContent = sldKontras.value + "%";
+        document.getElementById("outWarna").textContent = sldWarna.value + "%";
+        gambarFoto();
+      }
+      [sldTerang, sldKontras, sldWarna].forEach(function (s) { s.addEventListener("input", sinkronFoto); });
+      fileFoto.addEventListener("change", function () {
+        var f = fileFoto.files && fileFoto.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        var im = new Image();
+        im.onload = function () {
+          imgFoto = im;
+          var skala = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+          canvasFoto.width = Math.round(im.naturalWidth * skala);
+          canvasFoto.height = Math.round(im.naturalHeight * skala);
+          gambarFoto();
+          setStatus(statusFoto, "Foto terpasang ✅ Geser pengaturnya sampai bagus, lalu unduh.", false);
+        };
+        im.onerror = function () { setStatus(statusFoto, "Foto tidak bisa dibuka. Coba foto lain ya.", true); };
+        im.src = url;
+      });
+      document.getElementById("btnResetFoto").addEventListener("click", function () {
+        sldTerang.value = 110; sldKontras.value = 108; sldWarna.value = 115;
+        sinkronFoto();
+      });
+      document.getElementById("btnUnduhFoto").addEventListener("click", function () {
+        if (!imgFoto) { setStatus(statusFoto, "Pilih fotonya dulu ya 😊", true); return; }
+        gambarFoto();
+        canvasFoto.toBlob(function (blob) {
+          if (!blob) { setStatus(statusFoto, "Gagal membuat file. Coba lagi ya.", true); return; }
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "foto-rapi-amira.png";
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          setStatus(statusFoto, "Foto rapi diunduh 🎉 Cek galeri / folder unduhan HP kamu.", false);
+        }, "image/png");
+      });
+      sinkronFoto();
     </script>
   </body>
 </html>
