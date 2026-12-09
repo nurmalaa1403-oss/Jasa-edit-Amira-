@@ -486,6 +486,7 @@
             <button type="button" class="btn btn-violet" id="btnTranskrip">🎙️ Buat Teks dari Suara Video</button>
           </div>
           <div class="progress-track" id="progTrack"><div class="progress-bar" id="progBar"></div></div>
+          <p class="hint" id="progLabel" style="color:var(--muted); font-size:0.9rem; margin:6px 0 0;" role="status" aria-live="polite"></p>
           <p class="status" id="statusTranskrip" role="status" aria-live="polite"></p>
           <div class="seg-list" id="daftarSegmen" aria-label="Hasil teks otomatis"></div>
           <div class="field" style="margin-top:14px;">
@@ -497,7 +498,7 @@
             <a class="btn btn-ghost" id="linkUnduhClip" href="#" download="clip-amira.webm" style="display:none;">⬇️ Unduh Clip Jadi</a>
           </div>
           <p class="status" id="statusClip" role="status" aria-live="polite"></p>
-          <p style="color:var(--muted); font-size:0.88rem; margin:8px 0 0;">Catatan: pembuatan clip berjalan secepat durasi potongannya (video diputar sambil direkam ulang di HP kamu). Gunakan Chrome untuk hasil terbaik. Kalau suara video gagal dibaca di HP tertentu, kamu tetap bisa mengetik teks sendiri di kotak di atas lalu buat clip-nya.</p>
+          <p style="color:var(--muted); font-size:0.88rem; margin:8px 0 0;">Catatan: pembuatan clip berjalan secepat durasi potongannya (video diputar sambil direkam ulang di HP kamu). Gunakan Chrome untuk hasil terbaik. Untuk teks otomatis: pertama kali perlu internet untuk mengunduh model suara (±40 MB, sekali saja — setelah itu tersimpan di HP). Kalau cara membaca suara pertama gagal, alat ini otomatis mencoba cara kedua (memutar video &amp; merekam suaranya, tetap di HP kamu). Kalau masih gagal juga, ketuk lagi tombolnya untuk melanjutkan unduhan dari cache — atau ketik teks sendiri di kotak di atas lalu buat clip-nya.</p>
         </div>
 
         <!-- Tool 2: Thumbnail -->
@@ -954,6 +955,7 @@
       var statusTranskrip = document.getElementById("statusTranskrip");
       var progTrack = document.getElementById("progTrack");
       var progBar = document.getElementById("progBar");
+      var progLabel = document.getElementById("progLabel");
       var daftarSegmen = document.getElementById("daftarSegmen");
       var teksEdit = document.getElementById("teksEdit");
       var btnBuatClip = document.getElementById("btnBuatClip");
@@ -1001,43 +1003,182 @@
         }
       });
 
-      function muatTransformers() {
+      var transformersJanji = null;
+      function muatSatuScript(url) {
         return new Promise(function (resolve, reject) {
-          if (window.Transformers) { resolve(window.Transformers); return; }
           var s = document.createElement("script");
-          s.src = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js";
-          s.onload = function () { window.Transformers ? resolve(window.Transformers) : reject(new Error("lib kosong")); };
-          s.onerror = function () { reject(new Error("gagal memuat")); };
+          var habis = setTimeout(function () { reject(new Error("waktu habis memuat pustaka")); }, 45000);
+          s.src = url;
+          s.async = true;
+          s.onload = function () { clearTimeout(habis); window.Transformers ? resolve(window.Transformers) : reject(new Error("pustaka kosong")); };
+          s.onerror = function () { clearTimeout(habis); reject(new Error("gagal memuat pustaka")); };
           document.head.appendChild(s);
         });
       }
+      function muatTransformers() {
+        if (window.Transformers) return Promise.resolve(window.Transformers);
+        if (transformersJanji) return transformersJanji;
+        var daftarCDN = [
+          "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js",
+          "https://unpkg.com/@xenova/transformers@2.17.2/dist/transformers.min.js"
+        ];
+        transformersJanji = (async function () {
+          var galatTerakhir = null;
+          for (var i = 0; i < daftarCDN.length; i++) {
+            try { return await muatSatuScript(daftarCDN[i]); }
+            catch (e) { galatTerakhir = e; }
+          }
+          transformersJanji = null;
+          throw galatTerakhir || new Error("pustaka tidak termuat");
+        })();
+        return transformersJanji;
+      }
+      function siapkanEnv(T) {
+        try {
+          T.env.allowLocalModels = false;
+          T.env.useBrowserCache = true;
+          // Situs statis (mis. GitHub Pages) tidak mengirim header COOP/COEP,
+          // jadi mesin WASM harus jalan 1 thread dan file WASM diambil dari
+          // CDN yang sama — kalau tidak, model gagal jalan di Chrome HP.
+          if (T.env.backends && T.env.backends.onnx && T.env.backends.onnx.wasm) {
+            T.env.backends.onnx.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/";
+            T.env.backends.onnx.wasm.numThreads = 1;
+            T.env.backends.onnx.wasm.proxy = false;
+          }
+        } catch (e) { /* abaikan, pakai pengaturan bawaan */ }
+      }
 
-      async function ekstrakAudio16k(rentang) {
-        var ab = await clipFile.arrayBuffer();
+      async function decodeKe16k(arrayBuffer, mulai, durasiDetik) {
         var AC = window.AudioContext || window.webkitAudioContext;
-        var actx = new AC({ sampleRate: 16000 });
+        if (!AC) throw new Error("browser tidak punya AudioContext");
+        var actx = new AC();
         var buffer;
         try {
-          buffer = await actx.decodeAudioData(ab.slice(0));
+          if (actx.resume) { try { await actx.resume(); } catch (e) {} }
+          buffer = await actx.decodeAudioData(arrayBuffer);
         } finally {
-          if (actx.close) actx.close();
+          if (actx.close) { try { actx.close(); } catch (e) {} }
         }
-        var rate = buffer.sampleRate; // 16000 bila didukung
-        var dari = Math.floor(rentang.mulai * rate);
-        var sampai = Math.min(buffer.length, Math.ceil(rentang.selesai * rate));
-        var mono = new Float32Array(sampai - dari);
-        var ch = buffer.numberOfChannels;
-        for (var c = 0; c < ch; c++) {
-          var data = buffer.getChannelData(c);
-          for (var i = dari; i < sampai; i++) mono[i - dari] += data[i] / ch;
+        if (!buffer || !buffer.length) throw new Error("suara kosong");
+        // Potong rentangnya, campur semua kanal jadi mono, dan ubah ke
+        // 16kHz sekaligus lewat OfflineAudioContext (resample bawaan
+        // browser, jauh lebih akurat daripada menurunkan sampel manual).
+        var jumlahSampel = Math.max(1, Math.ceil(durasiDetik * 16000));
+        var off = new OfflineAudioContext(1, jumlahSampel, 16000);
+        var src = off.createBufferSource();
+        src.buffer = buffer;
+        src.connect(off.destination);
+        src.start(0, Math.max(0, Math.min(mulai, Math.max(0, buffer.duration - 0.05))), durasiDetik);
+        var hasilRender = await off.startRendering();
+        return hasilRender.getChannelData(0).slice(0);
+      }
+
+      function ekstrakViaPutarVideo(rentang) {
+        // Cara cadangan (tetap lokal di HP): putar potongan videonya,
+        // rekam suaranya saja sebagai audio/webm, lalu decode rekaman itu.
+        // Dipakai bila decodeAudioData tidak bisa membaca file video asli
+        // (sering terjadi pada MP4 tertentu di Chrome Android).
+        return new Promise(function (resolve, reject) {
+          if (typeof MediaRecorder === "undefined") { reject(new Error("MediaRecorder tidak ada")); return; }
+          var v = document.createElement("video");
+          v.src = clipURL;
+          v.playsInline = true;
+          v.preload = "auto";
+          var rec = null, potongan = [], selesaiSudah = false, timerBatas = null, cek = null;
+          function bersih() {
+            if (cek) clearInterval(cek);
+            if (timerBatas) clearTimeout(timerBatas);
+            try { v.pause(); } catch (e) {}
+          }
+          function gagal(e) {
+            if (selesaiSudah) return;
+            selesaiSudah = true;
+            bersih();
+            reject(e);
+          }
+          v.addEventListener("error", function () { gagal(new Error("video tidak bisa diputar")); });
+          v.addEventListener("loadedmetadata", function () {
+            var stream = null;
+            try {
+              stream = v.captureStream ? v.captureStream() : (v.mozCaptureStream ? v.mozCaptureStream() : null);
+            } catch (e) { stream = null; }
+            if (!stream || !stream.getAudioTracks().length) { gagal(new Error("suara video tidak tertangkap")); return; }
+            try {
+              var audioOnly = new MediaStream(stream.getAudioTracks());
+              var mime = "";
+              ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].forEach(function (m) {
+                if (!mime && MediaRecorder.isTypeSupported(m)) mime = m;
+              });
+              rec = mime ? new MediaRecorder(audioOnly, { mimeType: mime }) : new MediaRecorder(audioOnly);
+            } catch (e) { gagal(e); return; }
+            rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) potongan.push(ev.data); };
+            rec.onstop = async function () {
+              if (selesaiSudah) return;
+              selesaiSudah = true;
+              bersih();
+              try {
+                var blob = new Blob(potongan, { type: rec.mimeType || "audio/webm" });
+                if (!blob.size) throw new Error("rekaman suara kosong");
+                var ab = await blob.arrayBuffer();
+                resolve(await decodeKe16k(ab, 0, rentang.durasi + 0.5));
+              } catch (e) { reject(e); }
+            };
+            v.currentTime = rentang.mulai;
+          });
+          v.addEventListener("seeked", function putar() {
+            v.removeEventListener("seeked", putar);
+            try { rec.start(250); } catch (e) { gagal(e); return; }
+            var janjiPutar = v.play();
+            if (janjiPutar && janjiPutar.catch) janjiPutar.catch(function (e) { gagal(e); });
+            cek = setInterval(function () {
+              if (v.currentTime >= rentang.selesai || v.ended) {
+                if (rec && rec.state !== "inactive") rec.stop();
+              }
+            }, 200);
+            timerBatas = setTimeout(function () {
+              if (rec && rec.state !== "inactive") rec.stop();
+            }, (rentang.durasi + 5) * 1000);
+          });
+        });
+      }
+
+      async function ekstrakAudio16k(rentang, infoTahap) {
+        // Cara utama: decode langsung file videonya.
+        try {
+          var ab = await clipFile.arrayBuffer();
+          return await decodeKe16k(ab, rentang.mulai, rentang.durasi);
+        } catch (eUtama) {
+          // Cara cadangan tetap lokal di browser, bukan menyerah ke teks manual.
+          if (infoTahap) infoTahap("Cara pertama belum berhasil membaca suara — mencoba cara lain: memutar video & merekam suaranya (tetap di HP kamu)…");
+          return await ekstrakViaPutarVideo(rentang);
         }
-        if (rate !== 16000) { // turunkan manual ke 16kHz bila perlu
-          var rasio = rate / 16000;
-          var out = new Float32Array(Math.floor(mono.length / rasio));
-          for (var j = 0; j < out.length; j++) out[j] = mono[Math.floor(j * rasio)];
-          return out;
-        }
-        return mono;
+      }
+
+      function aturProgres(persen, label) {
+        progBar.style.width = Math.max(0, Math.min(100, Math.round(persen))) + "%";
+        if (progLabel) progLabel.textContent = label || "";
+      }
+
+      async function buatPipeSekali(T) {
+        var unduhan = {}; // nama file -> {loaded, total} untuk progres gabungan
+        return await T.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+          quantized: true,
+          progress_callback: function (p) {
+            if (!p) return;
+            if (p.status === "progress" && p.file) {
+              unduhan[p.file] = { loaded: p.loaded || 0, total: p.total || 0 };
+              var muat = 0, total = 0;
+              Object.keys(unduhan).forEach(function (k) { muat += unduhan[k].loaded; total += unduhan[k].total; });
+              if (total > 0) {
+                var pct = Math.round((muat / total) * 100);
+                aturProgres(5 + pct * 0.5, "Mengunduh model suara… " + pct + "% (berkas: " + String(p.file).split("/").pop() + ")");
+                setStatus(statusTranskrip, "Mengunduh model suara kecil (Whisper)… " + pct + "% — ini hanya pertama kali saja, berikutnya langsung jalan dari simpanan HP kamu. Videomu tetap di HP kamu.", false);
+              }
+            } else if (p.status === "ready") {
+              aturProgres(58, "Model suara siap.");
+            }
+          }
+        });
       }
 
       btnTranskrip.addEventListener("click", async function () {
@@ -1045,48 +1186,75 @@
         var rentang = rentangClip();
         btnTranskrip.disabled = true;
         progTrack.classList.add("tampil");
-        progBar.style.width = "8%";
+        aturProgres(3, "Mulai…");
+        var tahap = "menyiapkan model suara";
         try {
-          setStatus(statusTranskrip, "Menyiapkan model suara kecil (Whisper)… pertama kali perlu unduh ±40 MB, tunggu sebentar ya. Videomu tetap di HP kamu.", false);
+          // 1) Muat pustaka + model. Unduhan model yang terputus dicoba
+          //    sekali lagi otomatis; browser melanjutkan dari cache.
+          setStatus(statusTranskrip, "Menyiapkan model suara kecil (Whisper)…", false);
           var T = await muatTransformers();
-          T.env.allowLocalModels = false;
-          T.env.useBrowserCache = true;
+          siapkanEnv(T);
           if (!transcriberPipe) {
-            transcriberPipe = await T.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
-              quantized: true,
-              progress_callback: function (p) {
-                if (p && p.status === "progress" && p.total) {
-                  progBar.style.width = Math.round(10 + (p.loaded / p.total) * 50) + "%";
-                }
-              }
-            });
+            try {
+              transcriberPipe = await buatPipeSekali(T);
+            } catch (e1) {
+              setStatus(statusTranskrip, "Unduhan model sempat terputus — mencoba sekali lagi, unduhan dilanjutkan dari cache…", false);
+              aturProgres(5, "Mencoba lagi mengunduh model…");
+              transcriberPipe = await buatPipeSekali(T);
+            }
           }
-          progBar.style.width = "65%";
-          setStatus(statusTranskrip, "Membaca suara dari file video…", false);
-          var audio = await ekstrakAudio16k(rentang);
-          progBar.style.width = "80%";
-          setStatus(statusTranskrip, "Mengubah suara jadi teks… potongan panjang butuh waktu lebih lama, jangan tutup halaman ini ya.", false);
-          var hasilTr = await transcriberPipe(audio, {
-            language: "indonesian",
-            task: "transcribe",
-            return_timestamps: true,
-            chunk_length_s: 30,
-            stride_length_s: 5
+          // 2) Baca suara dari file video (ada cara cadangan di dalamnya).
+          tahap = "membaca suara video";
+          aturProgres(62, "Membaca suara dari file video…");
+          setStatus(statusTranskrip, "Model siap ✅ Membaca suara dari file video…", false);
+          var audio = await ekstrakAudio16k(rentang, function (pesan) {
+            aturProgres(66, pesan);
+            setStatus(statusTranskrip, pesan, false);
           });
-          var chunks = (hasilTr && hasilTr.chunks && hasilTr.chunks.length)
-            ? hasilTr.chunks
-            : [{ timestamp: [0, rentang.durasi], text: (hasilTr && hasilTr.text) || "" }];
-          segmenTeks = chunks.map(function (c) {
-            var t = c.timestamp || [0, rentang.durasi];
-            return {
-              mulai: rentang.mulai + (t[0] || 0),
-              selesai: rentang.mulai + (t[1] == null ? rentang.durasi : t[1]),
-              teks: (c.text || "").trim()
-            };
-          }).filter(function (s) { return s.teks; });
-          progBar.style.width = "100%";
+          if (!audio || !audio.length) throw new Error("suara tidak terbaca");
+          var puncak = 0;
+          for (var pi = 0; pi < audio.length; pi += 97) {
+            var av = Math.abs(audio[pi]);
+            if (av > puncak) puncak = av;
+          }
+          if (puncak < 0.001) {
+            aturProgres(0, "");
+            setStatus(statusTranskrip, "Potongan ini terbaca hening (tidak ada suara yang terdengar). Coba geser potongannya ke bagian yang ada suaranya, atau ketik teks sendiri di kotak di bawah ya.", true);
+            return;
+          }
+          // 3) Ubah suara jadi teks per potongan 30 detik — jauh lebih
+          //    ringan untuk RAM HP daripada memproses sekaligus panjang.
+          tahap = "mengubah suara jadi teks";
+          var PANJANG_BAGIAN = 30 * 16000;
+          var jumlahBagian = Math.max(1, Math.ceil(audio.length / PANJANG_BAGIAN));
+          var segmenBaru = [];
+          var bagianGagal = 0;
+          for (var ci = 0; ci < jumlahBagian; ci++) {
+            var bagianAudio = audio.slice(ci * PANJANG_BAGIAN, (ci + 1) * PANJANG_BAGIAN);
+            aturProgres(70 + (ci / jumlahBagian) * 28, "Mengubah suara jadi teks… bagian " + (ci + 1) + " dari " + jumlahBagian + ".");
+            setStatus(statusTranskrip, "Mengubah suara jadi teks… bagian " + (ci + 1) + " dari " + jumlahBagian + " — jangan tutup halaman ini ya.", false);
+            try {
+              var hasilBagian = await transcriberPipe(bagianAudio, {
+                language: "indonesian",
+                task: "transcribe"
+              });
+              var teksBagian = ((hasilBagian && hasilBagian.text) || "").trim();
+              if (teksBagian) {
+                segmenBaru.push({
+                  mulai: rentang.mulai + ci * 30,
+                  selesai: rentang.mulai + ci * 30 + bagianAudio.length / 16000,
+                  teks: teksBagian
+                });
+              }
+            } catch (eBagian) {
+              bagianGagal++;
+            }
+          }
+          if (!segmenBaru.length && bagianGagal) throw new Error("mesin teks gagal memproses suara");
+          segmenTeks = segmenBaru;
+          aturProgres(100, "Selesai.");
           if (!segmenTeks.length) {
-            setStatus(statusTranskrip, "Tidak ada suara yang terbaca di potongan ini. Coba potongan lain, atau ketik teks sendiri di kotak di bawah ya.", true);
+            setStatus(statusTranskrip, "Tidak ada kata yang terbaca di potongan ini. Coba potongan lain yang suaranya lebih jelas, atau ketik teks sendiri di kotak di bawah ya.", true);
           } else {
             daftarSegmen.innerHTML = "";
             segmenTeks.forEach(function (s) {
@@ -1103,14 +1271,14 @@
             setStatus(statusTranskrip, "Teks selesai dibuat ✅ Sekarang ketuk “Buat Clip + Bakar Teks”.", false);
           }
         } catch (err) {
-          progBar.style.width = "0%";
-          setStatus(statusTranskrip, "Maaf, teks otomatis gagal di HP ini (suara video tidak terbaca atau koneksi untuk unduh model terputus). Kamu tetap bisa mengetik teks sendiri di kotak di bawah, lalu buat clip-nya.", true);
+          aturProgres(0, "");
+          var pesanGalat = (err && err.message) ? err.message : String(err || "");
+          setStatus(statusTranskrip, "Teks otomatis belum berhasil saat tahap “" + tahap + "”. Cek koneksi internet (perlu untuk unduh model pertama kali), lalu ketuk lagi tombol “Buat Teks dari Suara Video” — unduhan dilanjutkan dari cache, tidak mengulang dari nol. Kalau tetap gagal, kamu tetap bisa mengetik teks sendiri di kotak di bawah lalu buat clip-nya. (Detail: " + pesanGalat + ")", true);
         } finally {
           btnTranskrip.disabled = false;
-          setTimeout(function () { progTrack.classList.remove("tampil"); progBar.style.width = "0%"; }, 1200);
+          setTimeout(function () { progTrack.classList.remove("tampil"); aturProgres(0, ""); }, 1500);
         }
       });
-
       function teksAktifPada(t) {
         for (var i = 0; i < segmenTeks.length; i++) {
           if (t >= segmenTeks[i].mulai && t <= segmenTeks[i].selesai) return segmenTeks[i].teks;
